@@ -34,6 +34,12 @@ export function SongPlayer({
 }) {
   const playerContainerRef = useRef(null);
   const ytPlayerRef = useRef(null);
+  const isActuallyPlayingRef = useRef(false);
+  const playingRef = useRef(playing);
+  const mutedRef = useRef(muted);
+  playingRef.current = playing;
+  mutedRef.current = muted;
+
   const [ytReady, setYtReady] = useState(false);
   const [ytFailed, setYtFailed] = useState(false);
 
@@ -49,22 +55,32 @@ export function SongPlayer({
           width: '200',
           height: '120',
           playerVars: {
-            autoplay: 0,
+            autoplay: 1,
             controls: 0,
             loop: 1,
             playlist: youtubeId,
             playsinline: 1,
             rel: 0,
+            origin: window.location.origin,
           },
           events: {
             onReady: (event) => {
               if (cancelled) return;
               setYtReady(true);
-              if (muted) event.target.mute();
-              else event.target.setVolume(75);
-              if (playing) {
+              if (mutedRef.current) {
+                event.target.mute();
+              } else {
+                event.target.unMute();
+                event.target.setVolume(75);
+              }
+              if (playingRef.current && !mutedRef.current) {
                 event.target.playVideo();
               }
+            },
+            onStateChange: (event) => {
+              if (cancelled) return;
+              // 1 = PLAYING
+              isActuallyPlayingRef.current = event.data === 1;
             },
             onError: () => {
               if (cancelled) return;
@@ -91,6 +107,36 @@ export function SongPlayer({
       ytPlayerRef.current = null;
     };
   }, [youtubeId]);
+
+  // Unlock autoplay synchronously on the very first user touch/click anywhere on the page
+  useEffect(() => {
+    const tryUnlockPlayback = () => {
+      if (!playingRef.current || mutedRef.current) return;
+      const p = ytPlayerRef.current;
+      if (ytReady && p && !ytFailed) {
+        if (!isActuallyPlayingRef.current) {
+          try {
+            p.unMute();
+            p.setVolume(75);
+            p.playVideo();
+          } catch {
+            // Ignore
+          }
+        }
+      } else if (ytFailed) {
+        sound.startMusic();
+      }
+    };
+
+    window.addEventListener('pointerdown', tryUnlockPlayback, { capture: true, passive: true });
+    window.addEventListener('touchstart', tryUnlockPlayback, { capture: true, passive: true });
+    window.addEventListener('keydown', tryUnlockPlayback, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', tryUnlockPlayback, { capture: true });
+      window.removeEventListener('touchstart', tryUnlockPlayback, { capture: true });
+      window.removeEventListener('keydown', tryUnlockPlayback, { capture: true });
+    };
+  }, [ytReady, ytFailed]);
 
   // Sync play/pause & mute with YouTube player (or synth fallback)
   useEffect(() => {

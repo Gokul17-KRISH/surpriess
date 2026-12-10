@@ -38,7 +38,7 @@ export default function App() {
 
   // Audio UI
   const [muted, setMuted] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(true);
 
   useEffect(() => {
     return () => {
