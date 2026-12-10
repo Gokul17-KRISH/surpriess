@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ArrowRight, Volume2, VolumeX, Music, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ArrowRight, Volume2, VolumeX, Music, RotateCcw } from 'lucide-react';
 
 export function BackButton({ onClick }) {
   if (!onClick) return null;
@@ -87,7 +87,6 @@ export function TopRightControls({
   onToggleMute,
   musicPlaying,
   onToggleMusic,
-  onOpenCustomize,
   onRestart,
   showRestart,
 }) {
@@ -151,15 +150,6 @@ export function TopRightControls({
         style={pillStyle}
       >
         {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-      </button>
-      <button
-        type="button"
-        onClick={onOpenCustomize}
-        title="Customize text, passcode & photos"
-        style={pillStyle}
-      >
-        <SlidersHorizontal size={14} />
-        <span>Customize</span>
       </button>
     </div>
   );

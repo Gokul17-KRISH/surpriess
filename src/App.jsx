@@ -4,7 +4,6 @@ import { sound } from './utils/sound';
 import { FlowerBurstOverlay } from './components/FlowerBurstOverlay';
 import { FireBurstOverlay } from './components/FireBurstOverlay';
 import { BackButton, NextButton, TopRightControls } from './components/NavigationChrome';
-import { CustomizeModal } from './components/CustomizeModal';
 import { IntroBlossomStage } from './components/stages/IntroBlossomStage';
 import { LoveQuestionStage } from './components/stages/LoveQuestionStage';
 import { SecondBlossomStage } from './components/stages/SecondBlossomStage';
@@ -29,7 +28,7 @@ function loadSavedConfig() {
 }
 
 export default function App() {
-  const [config, setConfig] = useState(loadSavedConfig);
+  const [config] = useState(loadSavedConfig);
   const [stage, setStage] = useState(0);
   const [cakeSliced, setCakeSliced] = useState(false);
 
@@ -37,34 +36,15 @@ export default function App() {
   const [flowerBurst, setFlowerBurst] = useState(null); // { mode: 'corner-fill' | 'center-ring', targetStage: number }
   const [fireBurst, setFireBurst] = useState(false);
 
-  // Audio & customization UI
+  // Audio UI
   const [muted, setMuted] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [customizeOpen, setCustomizeOpen] = useState(false);
 
   useEffect(() => {
     return () => {
       sound.stopMusic();
     };
   }, []);
-
-  const handleSaveConfig = (next) => {
-    setConfig(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore quota errors
-    }
-  };
-
-  const handleResetConfig = () => {
-    setConfig(DEFAULT_CONFIG);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
-  };
 
   const handleToggleMute = () => {
     const nextMuted = !muted;
@@ -154,7 +134,6 @@ export default function App() {
         onToggleMute={handleToggleMute}
         musicPlaying={musicPlaying}
         onToggleMusic={handleToggleMusic}
-        onOpenCustomize={() => setCustomizeOpen(true)}
         onRestart={handleRestart}
         showRestart={stage > 0}
       />
@@ -243,15 +222,6 @@ export default function App() {
         onCovered={handleFireCovered}
         onDone={handleFireDone}
       />
-
-      {customizeOpen && (
-        <CustomizeModal
-          config={config}
-          onSave={handleSaveConfig}
-          onReset={handleResetConfig}
-          onClose={() => setCustomizeOpen(false)}
-        />
-      )}
     </main>
   );
 }
